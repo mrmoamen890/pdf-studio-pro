@@ -15,8 +15,16 @@ const scans=[...images,c('autoCrop','اكتشاف حدود الورقة تلقا
 const target=[c('allowRaster','أوافق على تحويل النص إلى صور فقط عند الحاجة','Allow rasterization only if necessary')];
 const imageAccept='image/*,.heic,.heif,.tif,.tiff,.bmp';const mixed='.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,'+imageAccept;
 const rot=s('rotation','زاوية التدوير','Rotation','90',[['90','90°','90°'],['180','180°','180°'],['270','270°','270°']]);
+const pdfEngine=s('engineMode','مكان المعالجة','Processing mode','browser',[
+  ['browser','على جهازك • بدون رفع','On device • no upload'],
+  ['server','المحرك المتقدم • يتطلب اتصالًا','Advanced engine • online']
+]);
+function pdfTool(...args) {
+  const tool=t(...args);
+  return {...tool, mode:'browser', localPDF:true, fields:[pdfEngine, ...tool.fields]};
+}
 export const tools=[
- t('merge','organize','⇄','الدمج الذكي','Smart PDF Merge','ترتيب، ترقيم مستقل واستكمال قبل الدمج.','Order, restart numbering and pad before merging.',mergeFields,'server',mixed),
+ pdfTool('merge','organize','⇄','الدمج الذكي','Smart PDF Merge','دمج وترتيب واستكمال محلي. الترقيم متاح في المحرك المتقدم.','Merge, order and pad locally. Numbering in advanced mode.',mergeFields,'server',mixed),
  t('under1mb','compress','↓','تصغير أقل من 1 MB','PDF under 1 MB','هدف فعلي بالبايت مع الحفاظ على الصفحات.','Verified byte target; preserve every page.',target),
  t('image-pdf','convert','▧','صور إلى PDF','Images to PDF','تحويل محلي وترتيب الصور وتخطيط الصفحات.','Local conversion, ordering and page layouts.',[s('engineMode','محرك الصور','Image engine','browser',[['browser','المتصفح (محلي)','Browser (local)'],['server','محرك المعالجة (TIFF / HEIC)','Processing engine (TIFF / HEIC)']]),...images],'browser',imageAccept),
  t('nup','print','▦','عدة صفحات في ورقة','N-Up printing','إنشاء PDF جاهز للطباعة بتخطيط مخصص.','Create actual print-ready multi-page sheets.',layout),
@@ -32,11 +40,11 @@ export const tools=[
  t('color','print','◉','اكتشاف الصفحات الملونة','Detect color pages','تقرير الصفحات الملونة وفصلها عن الرمادية.','Report and extract color and monochrome pages.',[n('sensitivity','أقل نسبة بكسلات ملونة','Minimum colored pixel fraction',.001,0,1,.0001),n('colorThreshold','عتبة فرق القنوات','Channel difference threshold',18,1,255)]),
  t('ink','print','◐','توفير الحبر','Ink saver','تحويل مرئي إلى الرمادي أو الأبيض والأسود (Raster).','Rasterized grayscale, black & white or ink saver.',[s('scanMode','وضع الإخراج','Output mode','gray',[['gray','رمادي','Grayscale'],['bw','أبيض وأسود','Black & white'],['ink','توفير الحبر','Ink saver']]),n('dpi','الدقة DPI','DPI',150,72,400),n('quality','الجودة %','Quality %',85,10,100)]),
  t('book-split','print','◫','فصل صفحات الكتب المصورة','Split book spreads','قص الصفحة المزدوجة إلى صفحتين.','Split double-page scans into individual pages.',[direction,n('splitPercent','موضع الفصل %','Split line %',50,5,95,1)]),
- t('split','organize','✂','تقسيم PDF','Split PDF','ملفات مستقلة بعدد صفحات ثابت.','Separate files by page count.',[n('chunk','صفحات كل ملف','Pages per file',1,1)]),
- t('extract','organize','↗','استخراج صفحات','Extract pages','حدد الصفحات أو النطاقات المطلوبة.','Select pages or ranges.',[range]),
- t('delete','organize','×','حذف صفحات','Delete pages','إزالة نطاقات محددة مع إبقاء الأصل.','Remove ranges; keep original file.',[{...range,def:'1'}]),
+ pdfTool('split','organize','✂','تقسيم PDF','Split PDF','ملفات مستقلة بعدد صفحات ثابت.','Separate files by page count.',[n('chunk','صفحات كل ملف','Pages per file',1,1)]),
+ pdfTool('extract','organize','↗','استخراج صفحات','Extract pages','حدد الصفحات أو النطاقات المطلوبة.','Select pages or ranges.',[range]),
+ pdfTool('delete','organize','×','حذف صفحات','Delete pages','إزالة نطاقات محددة مع إبقاء الأصل.','Remove ranges; keep original file.',[{...range,def:'1'}]),
  t('reorder','organize','↕','إعادة ترتيب الصفحات','Reorder pages','أدخل الترتيب المطلوب، مثل 3,1,2.','Enter the desired order, e.g. 3,1,2.',[range]),
- t('rotate','organize','⟳','تدوير الصفحات','Rotate pages','تدوير نطاقات أو جميع الصفحات.','Rotate selected or all pages.',[range,rot]),
+ pdfTool('rotate','organize','⟳','تدوير الصفحات','Rotate pages','تدوير نطاقات أو جميع الصفحات.','Rotate selected or all pages.',[range,rot]),
  t('reverse','organize','⇅','عكس ترتيب الصفحات','Reverse pages','عكس كامل ترتيب الصفحات.','Reverse the complete page sequence.'),
  t('duplicate','organize','▣','تكرار الصفحات','Duplicate pages','إضافة نسخة بعد كل صفحة مختارة.','Duplicate each selected page.',[range]),
  t('odd','organize','1·3','الصفحات الفردية','Odd pages','استخراج 1، 3، 5 ...','Extract pages 1, 3, 5 ...'),
